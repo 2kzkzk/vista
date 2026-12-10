@@ -5,7 +5,7 @@ from vista.data.loader import load_dataset
 
 
 def inspect(name: str):
-    data = load_dataset(name, root="data")
+    data = load_dataset(name)
 
     x = data.x
     y = data.y

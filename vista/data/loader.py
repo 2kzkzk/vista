@@ -22,6 +22,9 @@ DATASETS = [
 
 CORNELL = {"house-committees-100", "walmart-trips-100"}
 
+# Datasets ship inside the package as vista/data/<name>/processed/data.pt.
+DEFAULT_DATA_DIR = Path(__file__).resolve().parent
+
 
 def _load(path: Path):
     try:
@@ -87,23 +90,26 @@ def _hash(*tensors: torch.Tensor) -> str:
     return digest.hexdigest()
 
 
-def load_dataset(name: str, root: str = "data") -> HypergraphData:
+def load_dataset(name: str, root: str | Path | None = None) -> HypergraphData:
     if name not in DATASETS:
         raise ValueError(f"Unsupported dataset: {name}")
-    processed = Path(root) / "pyg_data" / "hypergraph_dataset_updated" / name / "processed"
+    root = Path(root) if root is not None else DEFAULT_DATA_DIR
+    # Accept <root>/<name>/processed (the layout shipped in this repository)
+    # and <root>/pyg_data/hypergraph_dataset_updated/<name>/processed.
+    folders = [
+        root / name / "processed",
+        root / "pyg_data" / "hypergraph_dataset_updated" / name / "processed",
+    ]
     # Cornell datasets are commonly distributed as data_noise_0.6.pt, while
     # some local copies use data.pt. Accept both without requiring symlinks.
-    candidates = (
-        [processed / "data_noise_0.6.pt", processed / "data.pt"]
-        if name in CORNELL
-        else [processed / "data.pt", processed / "data_noise_0.6.pt"]
-    )
+    files = ["data_noise_0.6.pt", "data.pt"] if name in CORNELL else ["data.pt", "data_noise_0.6.pt"]
+    candidates = [folder / file for folder in folders for file in files]
     path = next((candidate for candidate in candidates if candidate.is_file()), None)
     if path is None:
         expected = ", ".join(str(candidate) for candidate in candidates)
         raise FileNotFoundError(
             f"Missing processed dataset. Tried: {expected}. "
-            f"Place the processed dataset under {Path(root) / 'pyg_data' / 'hypergraph_dataset_updated'} "
+            f"Place the processed dataset under {root / name / 'processed'} "
             "or pass the correct directory with --data_dir."
         )
     obj = _load(path)

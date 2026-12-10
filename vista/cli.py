@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .data import DATASETS, load_dataset
+from .data import DATASETS, DEFAULT_DATA_DIR, load_dataset
 from .train import run_seed
 
 
@@ -93,8 +93,8 @@ def _parser() -> argparse.ArgumentParser:
     )
     evaluation.add_argument(
         "--data_dir",
-        default="data",
-        help="root directory containing pyg_data",
+        default=str(DEFAULT_DATA_DIR),
+        help="root directory containing <dataset>/processed/data.pt; default: vista/data",
     )
     evaluation.add_argument(
         "--split_dir",

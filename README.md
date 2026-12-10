@@ -78,7 +78,7 @@ python main.py
 | `--seed_start`                     | First random seed. Runs use seeds from `seed_start` to `seed_start + runs - 1`. | `0`                 |
 | `--device`                         | Computation device, such as `auto`, `cpu`, `cuda:0`, or `cuda:1`. | `auto`              |
 | `--split_policy`                   | Split policy: `auto`, `require`, or `regenerate`.            | `auto`              |
-| `--data_dir`                       | Root directory containing the processed datasets.            | `data`              |
+| `--data_dir`                       | Root directory containing `<dataset>/processed/data.pt`.     | `vista/data`        |
 | `--split_dir`                      | Directory used to save and load train/validation/test splits. | `<data_dir>/splits` |
 | `--output`                         | Directory used to save evaluation results.                   | `results`           |
 | `--tag`                            | Optional suffix added to result filenames.                   | empty               |
